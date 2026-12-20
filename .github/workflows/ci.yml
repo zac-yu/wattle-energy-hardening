@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+jobs:
+    build-and-scan:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+            
+            - name: Build image
+              run: docker build -t wattle-energy .
+              
+            - name: Generate vulnerability report
+              uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 
+              with:
+                image-ref: wattle-energy
+                format: table
+                severity: CRITICAL,HIGH
+                ignore-unfixed: false
+                output: trivy-report.txt
+
+            - name: Upload vulnerability report
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+              with:
+                name: trivy-report
+                path: trivy-report.txt
+
+            - name: Security Gate
+              uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 
+              with:
+                image-ref: wattle-energy
+                format: table
+                severity: CRITICAL
+                ignore-unfixed: true
+                exit-code: 1
