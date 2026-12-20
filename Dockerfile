@@ -1,4 +1,4 @@
-FROM python:3.12-alpine
+FROM python:3.9.1-alpine3.12
 RUN adduser -D -u 10001 web
 WORKDIR /app
 COPY . .
