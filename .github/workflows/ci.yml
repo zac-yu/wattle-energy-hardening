@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+jobs:
+    build-and-scan:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+            - name: Build image
+              run: docker build -t wattle-energy .
+
+            - name: Security Gate
+              uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 
+              with:
+                image-ref: wattle-energy
+                format: table
+                severity: CRITICAL
+                ignore-unfixed: true
+                exit-code: 1
